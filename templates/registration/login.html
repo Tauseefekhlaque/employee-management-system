@@ -1,0 +1,29 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign in — Layers</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="{% static 'employees/styles.css' %}" />
+    <link rel="stylesheet" href="{% static 'employees/auth.css' %}" />
+  </head>
+  <body class="auth-page">
+    <main class="auth-card">
+      <a class="brand auth-brand" href="/"><span class="brand-mark"><span></span><span></span><span></span><span></span></span><span>layers<span class="brand-dot">.</span></span></a>
+      <div class="auth-heading"><div class="eyebrow"><span class="eyebrow-line"></span>PEOPLE &amp; CULTURE</div><h1>Welcome back</h1><p>Sign in to manage your employee directory.</p></div>
+      <form method="post" class="auth-form">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="auth-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}" />{% endif %}
+        <label class="auth-field" for="{{ form.username.id_for_label }}">Username{{ form.username }}{% if form.username.errors %}<span class="field-error">{{ form.username.errors|join:", " }}</span>{% endif %}</label>
+        <label class="auth-field" for="{{ form.password.id_for_label }}">Password{{ form.password }}{% if form.password.errors %}<span class="field-error">{{ form.password.errors|join:", " }}</span>{% endif %}</label>
+        <button type="submit" class="primary-button auth-submit">Sign in</button>
+      </form>
+      <p class="auth-switch">New to Layers? <a href="{% url 'register' %}">Create an account</a></p>
+    </main>
+  </body>
+</html>

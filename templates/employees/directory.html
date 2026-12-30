@@ -1,0 +1,120 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f8f9fc" />
+    <meta name="csrf-token" content="{{ csrf_token }}" />
+    <title>People — Employee Management</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="{% static 'employees/styles.css' %}" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="/" aria-label="People home">
+          <span class="brand-mark"><span></span><span></span><span></span><span></span></span>
+          <span>layers<span class="brand-dot">.</span></span>
+        </a>
+        <div class="workspace-switcher">
+          <div class="workspace-avatar">A</div>
+          <div class="workspace-copy"><strong>Acme, Inc.</strong><span>Workspace</span></div>
+          <span class="chevron">⌄</span>
+        </div>
+        <div class="nav-label">WORKSPACE</div>
+        <nav class="main-nav" aria-label="Main navigation">
+          <a class="nav-link" href="{% url 'employee-directory' %}"><span class="nav-icon">⌂</span>Overview</a>
+          <a class="nav-link active" href="{% url 'employee-directory' %}"><span class="nav-icon">♙</span>Employees<span class="nav-count" id="nav-count">0</span></a>
+          <a class="nav-link" href="{% url 'departments-page' %}"><span class="nav-icon">▦</span>Departments</a>
+          <a class="nav-link" href="{% url 'attendance-page' %}"><span class="nav-icon">✓</span>Attendance</a>
+          <a class="nav-link" href="{% url 'reports-page' %}"><span class="nav-icon">▤</span>Reports</a>
+        </nav>
+        <div class="nav-label tools-label">TOOLS</div>
+        <nav class="main-nav" aria-label="Tools">
+          <a class="nav-link" href="#settings"><span class="nav-icon">⚙</span>Settings</a>
+          <a class="nav-link" href="#help"><span class="nav-icon">◉</span>Help center</a>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="upgrade-card">
+            <div class="upgrade-icon">✦</div>
+            <strong>Enjoying Layers?</strong>
+            <p>Upgrade your workspace to unlock more.</p>
+            <button type="button" class="upgrade-button">Explore plans <span>↗</span></button>
+          </div>
+          <div class="profile-button">
+            <span class="avatar avatar-admin">{{ request.user.username|slice:":2"|upper }}</span>
+            <span class="profile-copy"><strong>{{ request.user.get_full_name|default:request.user.username }}</strong><small>Workspace member</small></span>
+          </div>
+        </div>
+      </aside>
+      <main class="main-content" id="employees">
+        <header class="topbar">
+          <div class="breadcrumbs"><span>Workspace</span><span class="crumb-separator">/</span><strong>Employees</strong></div>
+          <div class="topbar-actions"><button class="icon-button notification-button" aria-label="Notifications">♧<i></i></button><span class="topbar-divider"></span><form method="post" action="{% url 'logout' %}" class="topbar-logout-form">{% csrf_token %}<button type="submit" class="topbar-logout-button" aria-label="Log out"><span aria-hidden="true">↪</span><span class="topbar-logout-label">Log out</span></button></form><span class="avatar avatar-admin top-avatar">{{ request.user.username|slice:":2"|upper }}</span></div>
+        </header>
+        <section class="page-content">
+          <div class="page-heading">
+            <div><div class="eyebrow"><span class="eyebrow-line"></span>PEOPLE &amp; CULTURE</div><h1>Employees <span class="heading-dot">.</span></h1><p class="page-subtitle">Manage your team, all in one place.</p></div>
+            <button class="primary-button" id="add-employee"><span class="plus">+</span> Add employee</button>
+          </div>
+          <section class="stats-grid" aria-label="Employee statistics">
+            <article class="stat-card"><div class="stat-heading"><span>Total employees</span><span class="stat-icon icon-lilac">♙</span></div><div class="stat-value" id="total-count">—</div><div class="stat-foot"><span class="trend">↗ 12%</span><span>vs. last month</span></div></article>
+            <article class="stat-card"><div class="stat-heading"><span>Active employees</span><span class="stat-icon icon-green">◉</span></div><div class="stat-value" id="active-count">—</div><div class="stat-foot"><span class="status-dot"></span><span>Currently working</span></div></article>
+            <article class="stat-card"><div class="stat-heading"><span>On leave</span><span class="stat-icon icon-yellow">☼</span></div><div class="stat-value" id="leave-count">—</div><div class="stat-foot"><span>Across all departments</span></div></article>
+            <article class="stat-card"><div class="stat-heading"><span>Departments</span><span class="stat-icon icon-blue">▦</span></div><div class="stat-value" id="department-count">—</div><div class="stat-foot"><span>With active team members</span></div></article>
+          </section>
+          <section class="directory-card">
+            <div class="directory-heading">
+              <div><h2>All employees <span class="table-count" id="table-count">0</span></h2><p>A directory of everyone in your organization.</p></div>
+              <div class="table-actions">
+                <label class="search-box"><span class="search-icon">⌕</span><input id="search-input" type="search" placeholder="Search employees..." aria-label="Search employees" /><kbd>⌘ K</kbd></label>
+                <label class="filter-box"><span>☷</span><select id="status-filter" aria-label="Filter by status"><option value="">All status</option><option>Active</option><option>On leave</option><option>Inactive</option></select><span class="select-chevron">⌄</span></label>
+                <label class="filter-box department-filter"><span>▦</span><select id="department-filter" aria-label="Filter by department"><option value="">All departments</option></select><span class="select-chevron">⌄</span></label>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table><thead><tr><th><label class="checkbox-wrap"><input type="checkbox" id="select-all" aria-label="Select all employees" /><span></span></label></th><th>NAME <span class="sort-mark">↕</span></th><th>DEPARTMENT <span class="sort-mark">↕</span></th><th>STATUS</th><th>ROLE</th><th>JOIN DATE <span class="sort-mark">↕</span></th><th><span class="sr-only">Actions</span></th></tr></thead><tbody id="employee-rows"></tbody></table>
+              <div class="empty-state" id="empty-state" hidden><span class="empty-icon">♙</span><strong>No employees found</strong><p>Try changing your search or add a new employee.</p></div>
+            </div>
+            <footer class="table-footer"><span id="pagination-summary">Showing 0 employees</span><div class="pagination"><button type="button" disabled>← Previous</button><button type="button" class="page-number">1</button><button type="button" disabled>Next →</button></div></footer>
+          </section>
+          <footer class="page-footer"><span>© 2025 Layers, Inc.</span><span>Privacy <i>·</i> Terms <i>·</i> Help center</span></footer>
+        </section>
+      </main>
+    </div>
+    <dialog class="employee-dialog" id="employee-dialog">
+      <form id="employee-form">
+        <div class="dialog-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span>TEAM DIRECTORY</div><h2 id="dialog-title">Add employee</h2><p>Enter the details for your team member.</p></div><button type="button" class="dialog-close" id="dialog-close" aria-label="Close dialog">×</button></div>
+        <div class="form-grid">
+          <label class="form-field full-field">Full name<input name="name" required maxlength="80" placeholder="e.g. Alex Morgan" /></label>
+          <label class="form-field full-field">Work email<input name="email" type="email" required maxlength="120" placeholder="alex@company.com" /></label>
+          <label class="form-field">Department<select name="department" id="employee-department" required><option value="">Choose a department</option></select></label>
+          <label class="form-field">Job title<input name="role" required maxlength="80" placeholder="e.g. Product Designer" /></label>
+          <label class="form-field">Status<select name="status" required><option>Active</option><option>On leave</option><option>Inactive</option></select></label>
+          <label class="form-field">Annual salary<input name="salary" type="number" min="0" max="9999999999.99" step="0.01" inputmode="decimal" required placeholder="85000" /></label>
+          <label class="form-field full-field">Join date<input name="joinDate" type="date" required /></label>
+        </div>
+        <p class="department-empty-help" id="department-empty-help" hidden>No departments yet. <a href="{% url 'departments-page' %}">Create a department</a> before adding employees.</p>
+        <div class="form-error" id="form-error" role="alert"></div>
+        <div class="dialog-actions"><button type="button" class="secondary-button" id="cancel-dialog">Cancel</button><button type="submit" class="primary-button" id="save-employee">Save employee</button></div>
+      </form>
+    </dialog>
+    <dialog class="employee-dialog move-department-dialog" id="move-department-dialog">
+      <form id="move-department-form">
+        <div class="dialog-heading">
+          <div><div class="eyebrow"><span class="eyebrow-line"></span>TEAM CHANGE</div><h2>Change department</h2><p>Move <strong id="move-employee-name"></strong> to another team.</p></div>
+          <button type="button" class="dialog-close" id="move-department-close" aria-label="Close dialog">×</button>
+        </div>
+        <div class="current-department"><span>Current department</span><strong id="move-current-department"></strong></div>
+        <label class="form-field move-department-field">New department<select name="departmentId" required></select></label>
+        <div class="form-error" id="move-department-error" role="alert"></div>
+        <div class="dialog-actions"><button type="button" class="secondary-button" id="cancel-move-department">Cancel</button><button type="submit" class="primary-button" id="save-move-department">Move employee</button></div>
+      </form>
+    </dialog>
+    <div class="toast" id="toast" role="status"></div>
+    <script src="{% static 'employees/app.js' %}" defer></script>
+  </body>
+</html>

@@ -1,0 +1,88 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f8f9fc" />
+    <meta name="csrf-token" content="{{ csrf_token }}" />
+    <title>Reports — Employee Management</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="{% static 'employees/styles.css' %}" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="{% url 'employee-directory' %}" aria-label="People home">
+          <span class="brand-mark"><span></span><span></span><span></span><span></span></span>
+          <span>layers<span class="brand-dot">.</span></span>
+        </a>
+        <div class="workspace-switcher">
+          <div class="workspace-avatar">A</div><div class="workspace-copy"><strong>Acme, Inc.</strong><span>Workspace</span></div><span class="chevron">⌄</span>
+        </div>
+        <div class="nav-label">WORKSPACE</div>
+        <nav class="main-nav" aria-label="Main navigation">
+          <a class="nav-link" href="{% url 'employee-directory' %}"><span class="nav-icon">⌂</span>Overview</a>
+          <a class="nav-link" href="{% url 'employee-directory' %}"><span class="nav-icon">♙</span>Employees</a>
+          <a class="nav-link" href="{% url 'departments-page' %}"><span class="nav-icon">▦</span>Departments</a>
+          <a class="nav-link" href="{% url 'attendance-page' %}"><span class="nav-icon">✓</span>Attendance</a>
+          <a class="nav-link active" href="{% url 'reports-page' %}"><span class="nav-icon">▤</span>Reports</a>
+        </nav>
+        <div class="nav-label tools-label">TOOLS</div>
+        <nav class="main-nav" aria-label="Tools"><a class="nav-link" href="#settings"><span class="nav-icon">⚙</span>Settings</a><a class="nav-link" href="#help"><span class="nav-icon">◉</span>Help center</a></nav>
+        <div class="sidebar-bottom">
+          <div class="upgrade-card"><div class="upgrade-icon">✦</div><strong>Enjoying Layers?</strong><p>Upgrade your workspace to unlock more.</p><button type="button" class="upgrade-button">Explore plans <span>↗</span></button></div>
+          <div class="profile-button">
+            <span class="avatar avatar-admin">{{ request.user.username|slice:":2"|upper }}</span>
+            <span class="profile-copy"><strong>{{ request.user.get_full_name|default:request.user.username }}</strong><small>Workspace member</small></span>
+          </div>
+        </div>
+      </aside>
+      <main class="main-content">
+        <header class="topbar"><div class="breadcrumbs"><span>Workspace</span><span class="crumb-separator">/</span><strong>Reports</strong></div><div class="topbar-actions"><form method="post" action="{% url 'logout' %}" class="topbar-logout-form">{% csrf_token %}<button type="submit" class="topbar-logout-button" aria-label="Log out"><span aria-hidden="true">↪</span><span class="topbar-logout-label">Log out</span></button></form><span class="avatar avatar-admin top-avatar">{{ request.user.username|slice:":2"|upper }}</span></div></header>
+        <section class="page-content reports-content">
+          <div class="page-heading">
+            <div><div class="eyebrow"><span class="eyebrow-line"></span>INSIGHTS &amp; ANALYTICS</div><h1>Reports <span class="heading-dot">.</span></h1><p class="page-subtitle">Understand attendance trends across your team.</p></div>
+            <button type="button" class="secondary-button export-button" id="export-report">↓ Export CSV</button>
+          </div>
+          <form class="report-filters" id="report-filters">
+            <label class="report-field">From<input id="report-start" type="date" value="{{ default_start }}" required /></label>
+            <label class="report-field">To<input id="report-end" type="date" value="{{ today }}" required /></label>
+            <label class="report-field report-department-field">Department<select id="report-department"><option value="">All departments</option>{% for department in departments %}<option value="{{ department.id }}">{{ department.name }}</option>{% endfor %}</select></label>
+            <button type="submit" class="primary-button report-apply">Apply filters</button>
+          </form>
+          <p class="report-period" id="report-period">Loading report…</p>
+          <section class="stats-grid report-stats" aria-label="Attendance report summary">
+            <article class="stat-card"><div class="stat-heading"><span>Employees</span><span class="stat-icon icon-lilac">♙</span></div><div class="stat-value" id="report-employee-count">—</div><div class="stat-foot"><span>In selected departments</span></div></article>
+            <article class="stat-card"><div class="stat-heading"><span>Present marks</span><span class="stat-icon icon-green">✓</span></div><div class="stat-value" id="report-present">—</div><div class="stat-foot"><span>Across selected dates</span></div></article>
+            <article class="stat-card"><div class="stat-heading"><span>Absent marks</span><span class="stat-icon icon-red">×</span></div><div class="stat-value" id="report-absent">—</div><div class="stat-foot"><span>Across selected dates</span></div></article>
+            <article class="stat-card"><div class="stat-heading"><span>Leave marks</span><span class="stat-icon icon-yellow">☼</span></div><div class="stat-value" id="report-leave">—</div><div class="stat-foot"><span>Across selected dates</span></div></article>
+            <article class="stat-card"><div class="stat-heading"><span>Present rate</span><span class="stat-icon icon-blue">↗</span></div><div class="stat-value" id="report-present-rate">—</div><div class="stat-foot"><span>Of all marked days</span></div></article>
+          </section>
+          <section class="report-grid">
+            <article class="report-card trend-report">
+              <div class="report-card-heading"><div><h2>Daily attendance</h2><p>Marked attendance by day in the selected range.</p></div><div class="report-legend"><span><i class="legend-present"></i>Present</span><span><i class="legend-absent"></i>Absent</span><span><i class="legend-leave"></i>Leave</span></div></div>
+              <div class="daily-report-list" id="daily-report-list"></div>
+              <div class="report-empty" id="daily-report-empty" hidden>No attendance marks found for this period.</div>
+            </article>
+            <article class="report-card department-report">
+              <div class="report-card-heading"><div><h2>By department</h2><p>Attendance totals and present rate.</p></div></div>
+              <div class="report-table-scroll"><table class="compact-report-table"><thead><tr><th>DEPARTMENT</th><th>TEAM</th><th>PRESENT RATE</th></tr></thead><tbody id="department-report-rows"></tbody></table></div>
+              <div class="report-empty" id="department-report-empty" hidden>No department data for this selection.</div>
+            </article>
+          </section>
+          <section class="report-card employee-report">
+            <div class="report-card-heading employee-report-heading"><div><h2>Employee attendance</h2><p>Per-employee totals for the selected date range.</p></div><span class="table-count" id="employee-report-count">0 employees</span></div>
+            <div class="report-table-scroll"><table class="employee-report-table"><thead><tr><th>EMPLOYEE</th><th>DEPARTMENT</th><th>PRESENT</th><th>ABSENT</th><th>LEAVE</th><th>PRESENT RATE</th></tr></thead><tbody id="employee-report-rows"></tbody></table></div>
+            <div class="report-empty" id="employee-report-empty" hidden>No employee data for this selection.</div>
+          </section>
+          <footer class="page-footer"><span>© 2025 Layers, Inc.</span><span>Unmarked days are excluded from attendance-rate calculations.</span></footer>
+        </section>
+      </main>
+    </div>
+    <div class="toast" id="report-toast" role="status"></div>
+    <script src="{% static 'employees/reports.js' %}" defer></script>
+  </body>
+</html>

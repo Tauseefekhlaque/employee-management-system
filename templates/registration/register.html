@@ -1,0 +1,30 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Create account — Layers</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="{% static 'employees/styles.css' %}" />
+    <link rel="stylesheet" href="{% static 'employees/auth.css' %}" />
+  </head>
+  <body class="auth-page">
+    <main class="auth-card">
+      <a class="brand auth-brand" href="/"><span class="brand-mark"><span></span><span></span><span></span><span></span></span><span>layers<span class="brand-dot">.</span></span></a>
+      <div class="auth-heading"><div class="eyebrow"><span class="eyebrow-line"></span>PEOPLE &amp; CULTURE</div><h1>Create your account</h1><p>Sign up to access your employee directory.</p></div>
+      <form method="post" class="auth-form">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="auth-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+        <label class="auth-field" for="{{ form.username.id_for_label }}">Username{{ form.username }}{% if form.username.errors %}<span class="field-error">{{ form.username.errors|join:", " }}</span>{% endif %}</label>
+        <label class="auth-field" for="{{ form.email.id_for_label }}">Email{{ form.email }}{% if form.email.errors %}<span class="field-error">{{ form.email.errors|join:", " }}</span>{% endif %}</label>
+        <label class="auth-field" for="{{ form.password1.id_for_label }}">Password{{ form.password1 }}{% if form.password1.errors %}<span class="field-error">{{ form.password1.errors|join:", " }}</span>{% endif %}<small>Use at least 8 characters and avoid a commonly used password.</small></label>
+        <label class="auth-field" for="{{ form.password2.id_for_label }}">Confirm password{{ form.password2 }}{% if form.password2.errors %}<span class="field-error">{{ form.password2.errors|join:", " }}</span>{% endif %}</label>
+        <button type="submit" class="primary-button auth-submit">Create account</button>
+      </form>
+      <p class="auth-switch">Already have an account? <a href="{% url 'login' %}">Sign in</a></p>
+    </main>
+  </body>
+</html>

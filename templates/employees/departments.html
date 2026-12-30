@@ -1,0 +1,88 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f8f9fc" />
+    <meta name="csrf-token" content="{{ csrf_token }}" />
+    <title>Departments — Employee Management</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="{% static 'employees/styles.css' %}" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="{% url 'employee-directory' %}" aria-label="People home">
+          <span class="brand-mark"><span></span><span></span><span></span><span></span></span>
+          <span>layers<span class="brand-dot">.</span></span>
+        </a>
+        <div class="workspace-switcher">
+          <div class="workspace-avatar">A</div>
+          <div class="workspace-copy"><strong>Acme, Inc.</strong><span>Workspace</span></div>
+          <span class="chevron">⌄</span>
+        </div>
+        <div class="nav-label">WORKSPACE</div>
+        <nav class="main-nav" aria-label="Main navigation">
+          <a class="nav-link" href="{% url 'employee-directory' %}"><span class="nav-icon">⌂</span>Overview</a>
+          <a class="nav-link" href="{% url 'employee-directory' %}"><span class="nav-icon">♙</span>Employees</a>
+          <a class="nav-link active" href="{% url 'departments-page' %}"><span class="nav-icon">▦</span>Departments<span class="nav-count" id="department-nav-count">0</span></a>
+          <a class="nav-link" href="{% url 'attendance-page' %}"><span class="nav-icon">✓</span>Attendance</a>
+          <a class="nav-link" href="{% url 'reports-page' %}"><span class="nav-icon">▤</span>Reports</a>
+        </nav>
+        <div class="nav-label tools-label">TOOLS</div>
+        <nav class="main-nav" aria-label="Tools"><a class="nav-link" href="#settings"><span class="nav-icon">⚙</span>Settings</a><a class="nav-link" href="#help"><span class="nav-icon">◉</span>Help center</a></nav>
+        <div class="sidebar-bottom">
+          <div class="upgrade-card"><div class="upgrade-icon">✦</div><strong>Enjoying Layers?</strong><p>Upgrade your workspace to unlock more.</p><button type="button" class="upgrade-button">Explore plans <span>↗</span></button></div>
+          <div class="profile-button">
+            <span class="avatar avatar-admin">{{ request.user.username|slice:":2"|upper }}</span>
+            <span class="profile-copy"><strong>{{ request.user.get_full_name|default:request.user.username }}</strong><small>Workspace member</small></span>
+          </div>
+        </div>
+      </aside>
+      <main class="main-content">
+        <header class="topbar">
+          <div class="breadcrumbs"><span>Workspace</span><span class="crumb-separator">/</span><strong>Departments</strong></div>
+          <div class="topbar-actions"><form method="post" action="{% url 'logout' %}" class="topbar-logout-form">{% csrf_token %}<button type="submit" class="topbar-logout-button" aria-label="Log out"><span aria-hidden="true">↪</span><span class="topbar-logout-label">Log out</span></button></form><span class="avatar avatar-admin top-avatar">{{ request.user.username|slice:":2"|upper }}</span></div>
+        </header>
+        <section class="page-content departments-content">
+          <div class="page-heading">
+            <div><div class="eyebrow"><span class="eyebrow-line"></span>YOUR ORGANIZATION</div><h1>Departments <span class="heading-dot">.</span></h1><p class="page-subtitle">Organize teams and keep ownership clear.</p></div>
+            <button class="primary-button" id="add-department"><span class="plus">+</span> Add department</button>
+          </div>
+          <section class="stats-grid department-stats" aria-label="Department statistics">
+            <article class="stat-card"><div class="stat-heading"><span>Total departments</span><span class="stat-icon icon-lilac">▦</span></div><div class="stat-value" id="total-departments">—</div><div class="stat-foot"><span>Teams in your workspace</span></div></article>
+            <article class="stat-card"><div class="stat-heading"><span>Employees assigned</span><span class="stat-icon icon-green">♙</span></div><div class="stat-value" id="assigned-employees">—</div><div class="stat-foot"><span>Across all departments</span></div></article>
+            <article class="stat-card"><div class="stat-heading"><span>Active employees</span><span class="stat-icon icon-blue">◉</span></div><div class="stat-value" id="active-employees">—</div><div class="stat-foot"><span>Within these teams</span></div></article>
+            <article class="stat-card"><div class="stat-heading"><span>Largest team</span><span class="stat-icon icon-yellow">↗</span></div><div class="stat-value largest-team" id="largest-team">—</div><div class="stat-foot"><span id="largest-team-count">No team members yet</span></div></article>
+          </section>
+          <section class="department-directory">
+            <div class="department-toolbar">
+              <div><h2>Teams <span class="table-count" id="department-count">0</span></h2><p>Department overview and team size.</p></div>
+              <label class="search-box department-search"><span class="search-icon">⌕</span><input id="department-search" type="search" placeholder="Search departments..." aria-label="Search departments" /></label>
+            </div>
+            <div class="department-grid" id="department-grid"></div>
+            <div class="department-empty" id="department-empty" hidden><span class="empty-icon">▦</span><strong>No departments yet</strong><p>Create your first department to start organizing your team.</p><button class="primary-button" id="create-first-department"><span class="plus">+</span> Create department</button></div>
+            <div class="department-empty" id="department-no-results" hidden><span class="empty-icon">⌕</span><strong>No matching departments</strong><p>Try a different search term.</p></div>
+          </section>
+          <footer class="page-footer"><span>© 2025 Layers, Inc.</span><span>Department data updates with your employee directory.</span></footer>
+        </section>
+      </main>
+    </div>
+    <dialog class="employee-dialog" id="department-dialog">
+      <form id="department-form">
+        <div class="dialog-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span>TEAM STRUCTURE</div><h2 id="department-dialog-title">Add department</h2><p>Create a team and give it a clear description.</p></div><button type="button" class="dialog-close" id="department-dialog-close" aria-label="Close dialog">×</button></div>
+        <div class="form-grid">
+          <label class="form-field full-field">Department name<input name="name" required maxlength="60" placeholder="e.g. Product &amp; Design" /></label>
+          <label class="form-field full-field">Description <span class="optional-label">Optional</span><textarea name="description" rows="4" maxlength="500" placeholder="What does this team do?"></textarea></label>
+        </div>
+        <div class="form-error" id="department-form-error" role="alert"></div>
+        <div class="dialog-actions"><button type="button" class="secondary-button" id="cancel-department">Cancel</button><button type="submit" class="primary-button" id="save-department">Save department</button></div>
+      </form>
+    </dialog>
+    <div class="toast" id="department-toast" role="status"></div>
+    <script src="{% static 'employees/departments.js' %}" defer></script>
+  </body>
+</html>
